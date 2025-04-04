@@ -16,21 +16,13 @@ public class ProductModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id_Product;
+    private int id;
 
     @Column(name = "NAME")
     private String name;
 
-    @Column(name = "LIBELLER")
-    private String libeller;
-
-    @Column(name = "TYPE")
-    private String type;
-
-    @Column(name = "QUANTITY")
-    private int quantity;
-
-    private int price;
+    @Column(name = "PRICE")
+    private double price;
 
 
 }

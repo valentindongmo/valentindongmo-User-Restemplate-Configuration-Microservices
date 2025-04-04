@@ -32,7 +32,7 @@ public class ServiceImpl implements ProductService {
     @Override
     public ProductModel updateProduct(int id, ProductModel productModel) {
         Optional<ProductModel> foundProduct = this.productRepository.findById(id);
-        if (id == productModel.getId_Product() && foundProduct.isPresent()) {
+        if (id == productModel.getId() && foundProduct.isPresent()) {
             return this.productRepository.save(productModel);
         }
         return null;
