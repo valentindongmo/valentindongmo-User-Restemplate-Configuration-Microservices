@@ -1,6 +1,5 @@
 package com.example.Product_Service.model;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,7 +21,6 @@ public class ProductModel {
     private String name;
 
     @Column(name = "PRICE")
-    private double price;
-
+    private int price;
 
 }
