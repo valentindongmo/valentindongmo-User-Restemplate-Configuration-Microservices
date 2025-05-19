@@ -1,19 +1,18 @@
 package com.example.Order_Service.service;
 
-
-import com.example.Order_Service.model.OrderModel;
-import org.springframework.stereotype.Service;
+import com.example.Order_Service.Dto.OrderRequestDto;
+import com.example.Order_Service.Dto.OrderResponseDto;
 
 import java.util.List;
 
-@Service
 public interface OrderService {
-    public OrderModel saveOrder(OrderModel orderModel);
 
-    public List<OrderModel> getOrder();
+    public OrderResponseDto saveOrder(OrderRequestDto orderRequestDto);
 
-    public OrderModel updateOrder(int id, OrderModel orderModel);
+    public List<OrderResponseDto> getOrders();
 
-    public Boolean deleteOrder(int id);
+    public OrderResponseDto updateOrder(int id, OrderRequestDto orderRequestDto);
+
+    public boolean deleteOrder(int id);
 
 }
