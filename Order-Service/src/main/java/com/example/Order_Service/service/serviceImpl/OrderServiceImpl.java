@@ -1,6 +1,9 @@
 package com.example.Order_Service.service.serviceImpl;
 
-
+import com.example.Order_Service.Dto.OrderRequestDto;
+import com.example.Order_Service.Dto.OrderResponseDto;
+import com.example.Order_Service.exception.OrderNotFoundException;
+import com.example.Order_Service.mapper.OrderMapper;
 import com.example.Order_Service.model.OrderModel;
 import com.example.Order_Service.repository.OrderRepository;
 import com.example.Order_Service.service.OrderService;
@@ -12,40 +15,59 @@ import java.util.Optional;
 @Service
 public class OrderServiceImpl implements OrderService {
 
-
     private final OrderRepository orderRepository;
+    private final OrderMapper orderMapper;
 
-    public OrderServiceImpl(OrderRepository orderRepository) {
+    public OrderServiceImpl(OrderRepository orderRepository, OrderMapper orderMapper) {
         this.orderRepository = orderRepository;
+        this.orderMapper = orderMapper;
     }
 
     @Override
-    public OrderModel saveOrder(OrderModel orderModel) {
-        return this.orderRepository.save(orderModel);
-    }
+    public OrderResponseDto saveOrder(OrderRequestDto orderRequestDto) {
+        try {
+            OrderModel entity = orderMapper.toEntity(orderRequestDto);
+            OrderModel saved = orderRepository.save(entity);
+            return orderMapper.toDto(saved);
 
-    @Override
-    public List<OrderModel> getOrder() {
-        return this.orderRepository.findAll();
-    }
-
-    @Override
-    public OrderModel updateOrder(int id, OrderModel orderModel) {
-        Optional<OrderModel> foundOrder = this.orderRepository.findById(id);
-        if (id == orderModel.getId_Order() && foundOrder.isPresent()) {
-            return this.orderRepository.save(orderModel);
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
         }
-        return null;
     }
 
     @Override
-    public Boolean deleteOrder(int id) {
+    public List<OrderResponseDto> getOrders() {
+        try {
+            List<OrderModel> orders = this.orderRepository.findAll();
+            return orders.stream()
+                    .map(orderMapper::toDto)
+                    .toList();
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    @Override
+    public OrderResponseDto updateOrder(int id, OrderRequestDto orderRequestDto) {
+        Optional<OrderModel> foundOrder = this.orderRepository.findById(id);
+        if (foundOrder.isPresent()) {
+            OrderModel updatedOrder = orderMapper.toEntity(orderRequestDto);
+            updatedOrder.setId_Order(id);
+            OrderModel savedOrder = orderRepository.save(updatedOrder);
+            return orderMapper.toDto(savedOrder);
+        }
+
+        throw new OrderNotFoundException(id);
+    }
+
+    @Override
+    public boolean deleteOrder(int id) {
         Optional<OrderModel> foundOrder = this.orderRepository.findById(id);
         if (foundOrder.isPresent()) {
             OrderModel u = foundOrder.get();
             this.orderRepository.delete(u);
             return true;
         }
-        return null;
+        throw new OrderNotFoundException(id);
     }
 }

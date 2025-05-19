@@ -1,6 +1,8 @@
 package com.example.Order_Service.controller;
 
-
+import com.example.Order_Service.Dto.OrderRequestDto;
+import com.example.Order_Service.Dto.OrderResponseDto;
+import com.example.Order_Service.exception.OrderNotFoundException;
 import com.example.Order_Service.model.OrderModel;
 import com.example.Order_Service.service.OrderService;
 import org.springframework.http.HttpStatus;
@@ -20,21 +22,36 @@ public class OrderController {
     }
 
     @PostMapping("/save")
-    public ResponseEntity<OrderModel> saveOrder(@RequestBody OrderModel orderModel) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.orderService.saveOrder(orderModel));
+    public ResponseEntity<OrderResponseDto> saveOrder(@RequestBody OrderRequestDto orderRequestDto) {
+        OrderResponseDto savedOrder = orderService.saveOrder(orderRequestDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedOrder);
     }
 
     @GetMapping
-    public ResponseEntity<List<OrderModel>> getOrder() {
-        return ResponseEntity.status(HttpStatus.OK).body(this.orderService.getOrder());
+    public ResponseEntity<List<OrderResponseDto>> getOrders() {
+        List<OrderResponseDto> orders = this.orderService.getOrders();
+        return ResponseEntity.ok(orders);
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<OrderModel> updateOrder(@PathVariable("id") int id, @RequestBody OrderModel orderModel) {
-        OrderModel u = this.orderService.updateOrder(id, orderModel);
-        if (u != null) {
-            return ResponseEntity.status(HttpStatus.OK).body(u);
+    public ResponseEntity<OrderResponseDto> updateOrder(@PathVariable("id") int id,
+            @RequestBody OrderRequestDto orderRequestDto) {
+        try {
+            OrderResponseDto updatedOrder = orderService.updateOrder(id, orderRequestDto);
+            return ResponseEntity.ok(updatedOrder);
+        } catch (OrderNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(u);
     }
+
+    @DeleteMapping("/delete")
+    public Boolean deleteOrder(int id) {
+        boolean foundDelete = this.orderService.deleteOrder(id);
+        if (foundDelete) {
+            ResponseEntity.status(HttpStatus.OK).body(foundDelete);
+            return true;
+        }
+        return false;
+    }
+
 }

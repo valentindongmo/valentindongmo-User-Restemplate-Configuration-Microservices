@@ -1,6 +1,6 @@
 package com.example.Product_Service.service.ServiceImpl;
 
-
+import com.example.Product_Service.exception.ProductNotFoundException;
 import com.example.Product_Service.model.ProductModel;
 import com.example.Product_Service.repository.ProductRepository;
 import com.example.Product_Service.service.ProductService;
@@ -12,7 +12,6 @@ import java.util.Optional;
 @Service
 public class ServiceImpl implements ProductService {
 
-
     private final ProductRepository productRepository;
 
     public ServiceImpl(ProductRepository productRepository) {
@@ -21,12 +20,22 @@ public class ServiceImpl implements ProductService {
 
     @Override
     public ProductModel saveProduct(ProductModel productModel) {
-        return this.productRepository.save(productModel);
+        try {
+            return this.productRepository.save(productModel);
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+
     }
 
     @Override
     public List<ProductModel> getProduct() {
-        return this.productRepository.findAll();
+        try {
+            return this.productRepository.findAll();
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+
     }
 
     @Override
@@ -35,7 +44,7 @@ public class ServiceImpl implements ProductService {
         if (id == productModel.getId() && foundProduct.isPresent()) {
             return this.productRepository.save(productModel);
         }
-        return null;
+        throw new ProductNotFoundException(id);
     }
 
     @Override
@@ -46,6 +55,6 @@ public class ServiceImpl implements ProductService {
             this.productRepository.delete(u);
             return true;
         }
-        return false;
+        throw new ProductNotFoundException(id);
     }
 }
