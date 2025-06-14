@@ -12,7 +12,7 @@
 	<artifactId>Order-Service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>Order-Service</name>
-	<description>Crud-Order</description>
+	<description>Crud-Product</description>
 	<url/>
 	<licenses>
 		<license/>
