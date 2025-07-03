@@ -1,93 +1,201 @@
-# User-Restemplate-Configuration-Microservices
-
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/community_dev/user-restemplate-configuration-microservices.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.com/community_dev/user-restemplate-configuration-microservices/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
+# Microservices de Gestion des Commandes et Produits
 
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Ce projet est une implémentation professionnelle d’un système distribué basé sur l’architecture microservices, visant à gérer de manière efficace un cycle complet de vente (commandes et produits). Il illustre les meilleures pratiques modernes en matière de développement backend avec Spring Boot, en mettant l'accent sur la scalabilité, la modularité, la sécurité (JWT), la découverte dynamique (Eureka), le routage centralisé (Gateway), et la communication interservices (RestTemplate).
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Il s’adresse à toute entreprise ou équipe technique souhaitant adopter une architecture flexible et robuste dans le cadre d’une digitalisation de leurs services métiers.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+ ## Objectif du projet
+L’objectif de ce projet est de mettre en place une architecture microservices permettant à un Order-Service de récupérer les données produits depuis un Product-Service à l’aide de RestTemplate, via une communication interservices dynamique rendue possible grâce à Eureka. Le tout est sécurisé par un API Gateway utilisant JWT pour authentifier les requêtes.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Présentation Générale
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Ce projet met en œuvre une architecture microservices distribuée pour gérer les commandes et les produits dans un environnement scalable, sécurisé et maintenable. Il s’appuie sur l’écosystème Spring Boot et plusieurs technologies modernes pour garantir robustesse, communication fluide, découverte de services, sécurité et documentation.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Architecture Microservices
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+| Microservice       | Port  | Description                                                                 |
+|--------------------|-------|-----------------------------------------------------------------------------|
+| Order-Service      | 8056  | Gestion des commandes client (CRUD, logique métier).                        |
+| Product-Service    | 8040  | Gestion des produits (CRUD, catalogue produits).                            |
+| Gateway-Service    | 8077  | Point d’entrée unique – routage, filtrage et sécurité via JWT.              |
+| Eureka Server      | 6761  | Service discovery (enregistrement et localisation dynamique des services).  |
+| Auth Service       | -     | Authentification/autorisation par JWT (si séparé).                          |
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Technologies
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+| Technologie           | Rôle                                                                              |
+|-----------------------|------------------------------------------------------------------------------------|
+| Java 17+              | Langage principal                                                                 |
+| Spring Boot 3.4       | Framework principal                                                               |
+| Spring Data JPA       | Gestion de la persistance                                                         |
+| PostgreSQL            | Base de données relationnelle                                                     |
+| Spring Cloud Gateway  | API Gateway centralisé                                                            |
+| Eureka Server         | Découverte et enregistrement des services                                         |
+| JWT                   | Sécurité des endpoints (authentification/autorisation)                           |
+| RestTemplate          | Communication HTTP entre services                                                 |
+| Swagger / OpenAPI     | Documentation interactive des endpoints                                           |
+| JUnit & Mockito       | Tests unitaires                                                                   |
+| Docker (à venir)      | Conteneurisation et déploiement cloud                                             |
 
-## License
-For open source projects, say how it is licensed.
+## Endpoints API REST par Service
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Product-Service (`http://localhost:8040`)
+| Méthode | URL                            | Description                    |
+|---------|--------------------------------|--------------------------------|
+| POST    | `/api/product/save`            | Ajouter un produit             |
+| GET     | `/api/product`                | Récupérer tous les produits    |
+| PUT     | `/api/products/update/{id}`    | Mettre à jour un produit       |
+| DELETE  | `/api/products/delete/{id}`    | Supprimer un produit par ID    |
+| GET     | `/swagger-ui/index.html`       | Documentation Swagger          |
+
+### Order-Service (`http://localhost:8056`)
+| Méthode | URL                            | Description                            |
+|---------|--------------------------------|----------------------------------------|
+| POST    | `/api/orders`                  | Ajouter une commande                   |
+| GET     | `/api/orders`                  | Récupérer toutes les commandes         |
+| PUT     | `/api/orders/update/{id}`      | Modifier une commande existante        |
+| DELETE  | `/api/orders/delete/{id}`      | Supprimer une commande par ID          |
+| GET     | `/swagger-ui/index.html`       | Documentation Swagger                  |
+
+### Gateway-Service (`http://localhost:8077`)
+Routage vers :
+- `/api/orders/**` → Order-Service
+- `/api/products/**` → Product-Service
+
+### Eureka Server (`http://localhost:6761`)
+Interface de visualisation des microservices enregistrés dynamiquement.
+
+## Sécurité
+
+- Toutes les requêtes passent par l'API Gateway.
+- Authentification JWT sur chaque requête.
+- Seuls les utilisateurs authentifiés peuvent accéder aux endpoints REST protégés.
+- Le filtre JWT valide les tokens pour autoriser ou refuser l’accès.
+
+## Communication Interservices
+
+- Order-Service communique avec Product-Service via RestTemplate.
+- Résolution dynamique des services via Eureka avec `@LoadBalanced`.
+
+## Démarrage rapide
+
+### Prérequis
+- Java 17+
+- Maven 3.8+
+- PostgreSQL 16+
+- IDE (IntelliJ, VSCode…)
+- Docker (optionnel)
+
+### Exemple de configuration (`application.properties`)
+```properties
+spring.application.name=Order-Service
+server.port=8056
+spring.datasource.url=jdbc:postgresql://localhost:5432/OrderService
+spring.datasource.username=postgres
+spring.datasource.password=yourPassword
+spring.jpa.hibernate.ddl-auto=update
+spring.cloud.discovery.enabled=true
+
+version anglaise
+
+# Microservices for Order and Product Management
+
+## Description
+This project is a professional implementation of a distributed system based on a microservices architecture, designed to efficiently manage the complete sales cycle (orders and products). It showcases modern backend development best practices with Spring Boot, focusing on scalability, modularity, security (JWT), dynamic service discovery (Eureka), centralized routing (Gateway), and interservice communication (RestTemplate). It targets any company or technical team seeking to adopt a flexible and robust architecture as part of their business service digitalization strategy.
+
+## Project Objective
+The goal of this project is to implement a microservices architecture where the Order-Service retrieves product data from the Product-Service using RestTemplate, through dynamic interservice communication enabled by Eureka. All requests are secured via an API Gateway that uses JWT to authenticate each request.
+
+## General Overview
+This project implements a distributed microservices architecture to manage orders and products in a scalable, secure, and maintainable environment. It relies on the Spring Boot ecosystem and modern technologies to ensure robustness, smooth communication, service discovery, security, and proper documentation.
+
+## Microservices Architecture
+
+| Microservice    | Port | Description                                                             |
+|------------------|------|-------------------------------------------------------------------------|
+| Order-Service    | 8056 | Manages customer orders (CRUD operations, business logic).              |
+| Product-Service  | 8040 | Manages product catalog (CRUD operations).                              |
+| Gateway-Service  | 8077 | Central entry point – routing, filtering, and security using JWT.       |
+| Eureka Server    | 6761 | Service discovery (dynamic registration and localization of services).  |
+| Auth Service     | -    | JWT-based authentication and authorization (if separated).              |
+
+## Technologies
+
+| Technology           | Role                                                 |
+|----------------------|------------------------------------------------------|
+| Java 17+             | Main programming language                            |
+| Spring Boot 3.4      | Core framework                                       |
+| Spring Data JPA      | Persistence management                               |
+| PostgreSQL           | Relational database                                  |
+| Spring Cloud Gateway | Centralized API Gateway                              |
+| Eureka Server        | Service registration and discovery                   |
+| JWT                  | Endpoint security (authentication/authorization)    |
+| RestTemplate         | HTTP communication between services                  |
+| Swagger / OpenAPI    | Interactive REST API documentation                   |
+| JUnit & Mockito      | Unit testing framework                               |
+| Docker (coming soon) | Containerization and cloud deployment                |
+
+## REST API Endpoints per Service
+
+### Product-Service (`http://localhost:8040`)
+
+| Method | URL                             | Description           |
+|--------|----------------------------------|------------------------|
+| POST   | `/api/product/save`             | Add a product          |
+| GET    | `/api/product`                  | Get all products       |
+| PUT    | `/api/products/update/{id}`     | Update a product       |
+| DELETE | `/api/products/delete/{id}`     | Delete a product by ID |
+| GET    | `/swagger-ui/index.html`        | Swagger documentation  |
+
+### Order-Service (`http://localhost:8056`)
+
+| Method | URL                             | Description                |
+|--------|----------------------------------|-----------------------------|
+| POST   | `/api/orders`                   | Add a new order             |
+| GET    | `/api/orders`                   | Get all orders              |
+| PUT    | `/api/orders/update/{id}`       | Update an existing order    |
+| DELETE | `/api/orders/delete/{id}`       | Delete an order by ID       |
+| GET    | `/swagger-ui/index.html`        | Swagger documentation       |
+
+### Gateway-Service (`http://localhost:8077`)
+
+Routing:
+- `/api/orders/**` → Order-Service
+- `/api/products/**` → Product-Service
+
+### Eureka Server (`http://localhost:6761`)
+Web interface to view all dynamically registered microservices.
+
+## Security
+- All requests go through the API Gateway.
+- JWT authentication is enforced for every request.
+- Only authenticated users can access protected REST endpoints.
+- A JWT filter validates the token and grants or denies access accordingly.
+
+## Interservice Communication
+- Order-Service communicates with Product-Service using RestTemplate.
+- Services are discovered dynamically through Eureka using `@LoadBalanced`.
+
+## Quick Start
+
+### Prerequisites
+- Java 17+
+- Maven 3.8+
+- PostgreSQL 16+
+- IDE (IntelliJ, VSCode, Eclipse…)
+- Docker (optional)
+
+### Example Configuration (`application.properties`)
+
+```properties
+spring.application.name=Order-Service
+server.port=8056
+spring.datasource.url=jdbc:postgresql://localhost:5432/OrderService
+spring.datasource.username=postgres
+spring.datasource.password=yourPassword
+spring.jpa.hibernate.ddl-auto=update
+spring.cloud.discovery.enabled=true
