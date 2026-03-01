@@ -1,0 +1,213 @@
+# ═══════════════════════════════════════════════════════════════
+# DOCKER COMPOSE — Microservices Infrastructure
+# ═══════════════════════════════════════════════════════════════
+# Services inclus :
+#   - Zookeeper        (coordination Kafka)       :2181
+#   - Kafka Broker     (bus d'événements)          :9092
+#   - Kafka UI         (dashboard web Kafka)       :8085
+#   - Eureka Server    (service discovery)         :8761
+#   - Gateway Server   (reverse proxy)             :8093
+#   - Product Service  (microservice produits)     :8091
+#   - Order Service    (microservice commandes)    :8092
+#   - product-db       (PostgreSQL produits)       :5433
+#   - order-db         (PostgreSQL commandes)      :5434
+#
+# Démarrage : docker compose up -d
+# Arrêt     : docker compose down
+# Logs      : docker compose logs -f [service]
+# ═══════════════════════════════════════════════════════════════
+
+services:
+
+  # ─────────────────────────────────────────
+  # ZOOKEEPER
+  # ─────────────────────────────────────────
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "2181"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────────
+  # KAFKA BROKER
+  # ─────────────────────────────────────────
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # ─────────────────────────────────────────
+  # KAFKA UI
+  # ─────────────────────────────────────────
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    ports:
+      - "8085:8080"
+
+  # ─────────────────────────────────────────
+  # EUREKA SERVER
+  # ─────────────────────────────────────────
+  eureka-server:
+    build:
+      context: ./Eureka-Server
+      dockerfile: Dockerfile
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      EUREKA_INSTANCE_HOSTNAME: eureka-server
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8761/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # ─────────────────────────────────────────
+  # GATEWAY SERVER
+  # ─────────────────────────────────────────
+  gateway-server:
+    build:
+      context: ./Gateway-Server
+      dockerfile: Dockerfile
+    container_name: gateway-server
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    ports:
+      - "8093:8093"
+    environment:
+      SERVER_PORT: 8093
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+  # ─────────────────────────────────────────
+  # PRODUCT SERVICE
+  # ─────────────────────────────────────────
+  product-service:
+    build:
+      context: ./Product-Service
+      dockerfile: Dockerfile
+    container_name: product-service
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      product-db:
+        condition: service_started
+    ports:
+      - "8091:8091"
+    environment:
+      SERVER_PORT: 8091
+      SPRING_DATASOURCE_URL: jdbc:postgresql://product-db:5432/ProductDb  # ✅ 5432 port interne
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+  # ─────────────────────────────────────────
+  # ORDER SERVICE
+  # ─────────────────────────────────────────
+  order-service:
+    build:
+      context: ./Order-Service
+      dockerfile: Dockerfile
+    container_name: order-service
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      order-db:
+        condition: service_started
+    ports:
+      - "8092:8092"
+    environment:
+      SERVER_PORT: 8092
+      SPRING_DATASOURCE_URL: jdbc:postgresql://order-db:5432/OrderDb  # ✅ 5432 port interne
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+
+  # ─────────────────────────────────────────
+  # POSTGRESQL — PRODUCT DATABASE
+  # ─────────────────────────────────────────
+  product-db:
+    image: postgres:15
+    container_name: product-db
+    environment:
+      POSTGRES_DB: ProductDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - product_db_data:/var/lib/postgresql/data
+
+  # ─────────────────────────────────────────
+  # POSTGRESQL — ORDER DATABASE
+  # ─────────────────────────────────────────
+  order-db:
+    image: postgres:15
+    container_name: order-db
+    environment:
+      POSTGRES_DB: OrderDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"  # ✅ CORRIGÉ : était 5433, conflit avec product-db
+    volumes:
+      - order_db_data:/var/lib/postgresql/data
+
+# ─────────────────────────────────────────
+# VOLUMES
+# ─────────────────────────────────────────
+volumes:
+  product_db_data:
+  order_db_data:
+
+# ─────────────────────────────────────────
+# RÉSEAU
+# ─────────────────────────────────────────
+networks:
+  default:
+    name: microservices-network
+    driver: bridge
